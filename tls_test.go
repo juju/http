@@ -10,6 +10,7 @@ import (
 	"os/exec"
 	"path/filepath"
 	"runtime"
+	"time"
 
 	jc "github.com/juju/testing/checkers"
 	gc "gopkg.in/check.v1"
@@ -145,4 +146,12 @@ func (TLSSuite) TestDisableKeepAlives(c *gc.C) {
 		DisableKeepAlives: true,
 	})
 	c.Assert(transport.DisableKeepAlives, gc.Equals, true)
+}
+
+func (TLSSuite) TestIdleConnections(c *gc.C) {
+	transport := DefaultHTTPTransport()
+	// Ensure that the default settings are reasonable
+	c.Check(transport.MaxIdleConns, gc.Equals, 100)
+	c.Check(transport.IdleConnTimeout, gc.Equals, 90*time.Second)
+	c.Check(transport.ExpectContinueTimeout, gc.Equals, 1*time.Second)
 }
